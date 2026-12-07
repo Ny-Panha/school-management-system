@@ -23,6 +23,10 @@ school_management_system
      - `flutter analyze`
      - `flutter test`
   4. Always run `git diff --check`.
+- Dynamic DB Data Only (Zero Static/Mock UI Data):
+  - NEVER hardcode static/dummy lists, stats, schedules, grades, or invoices in Blade views or Flutter screens. Every screen MUST fetch live dynamic data from MySQL via Eloquent (`backend/`) and `/api/v1` (`mobile/`).
+- Live Login & Integration Verification:
+  - In addition to unit/feature tests, verify a real login flow (`POST /api/v1/auth/login` with seeded MySQL user credentials and Web `/login` if touched) against `http://127.0.0.1:8000` (and confirm `config/cors.php` allows local Flutter Web/Mobile origins). If the local `:8000` server or MySQL is not running, clearly report it as a blocker instead of skipping silently.
 - Reporting: Reply to Nha in clear Khmer summarizing what was built, exact files changed, verification results, and how to test locally (e.g., `php artisan migrate --seed`, `php artisan serve` on `:8000`, `Ctrl + Shift + R` for Web, or `flutter run` for Mobile).
 
 ## Scheduled / Idle Prompt

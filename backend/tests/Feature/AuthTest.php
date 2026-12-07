@@ -34,38 +34,27 @@ class AuthTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertDatabaseCount('users', 4);
-        $this->assertDatabaseCount('students', 1);
-        $this->assertDatabaseCount('teachers', 1);
-        $this->assertDatabaseCount('parents', 1);
-        $this->assertDatabaseCount('student_parents', 1);
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseHas('users', ['email' => 'admin@sms.local', 'role' => UserRole::ADMIN->value]);
         $this->assertDatabaseCount('academic_years', 1);
-        $this->assertDatabaseCount('classes', 1);
-        $this->assertDatabaseCount('subjects', 3);
+        $this->assertDatabaseHas('academic_years', ['name' => '2026-2027', 'is_current' => true]);
+        $this->assertDatabaseCount('students', 0);
+        $this->assertDatabaseCount('teachers', 0);
+        $this->assertDatabaseCount('parents', 0);
+        $this->assertDatabaseCount('student_parents', 0);
+        $this->assertDatabaseCount('classes', 0);
+        $this->assertDatabaseCount('subjects', 0);
     }
 
-    public function test_seeder_restores_soft_deleted_users_and_profiles_without_unique_collision(): void
+    public function test_seeder_restores_soft_deleted_admin_without_unique_collision(): void
     {
-        $studentUser = User::query()->where('email', 'student@sms.local')->firstOrFail();
-        $studentUser->student()->firstOrFail()->delete();
-        $studentUser->delete();
-
-        $teacherUser = User::query()->where('email', 'teacher@sms.local')->firstOrFail();
-        $teacherUser->teacher()->firstOrFail()->delete();
-        $teacherUser->delete();
-
-        $parentUser = User::query()->where('email', 'parent@sms.local')->firstOrFail();
-        $parentUser->parentProfile()->firstOrFail()->delete();
-        $parentUser->delete();
+        $adminUser = User::query()->where('email', 'admin@sms.local')->firstOrFail();
+        $adminUser->delete();
 
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertDatabaseCount('users', 4);
-        $this->assertDatabaseCount('students', 1);
-        $this->assertDatabaseCount('teachers', 1);
-        $this->assertDatabaseCount('parents', 1);
-        $this->assertNull(User::query()->where('email', 'student@sms.local')->firstOrFail()->deleted_at);
-        $this->assertNull(User::query()->where('email', 'student@sms.local')->firstOrFail()->student->deleted_at);
+        $this->assertDatabaseCount('users', 1);
+        $this->assertNull(User::query()->where('email', 'admin@sms.local')->firstOrFail()->deleted_at);
     }
 
     public function test_api_login_works_with_email_or_username_and_returns_sanctum_token(): void

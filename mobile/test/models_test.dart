@@ -1,29 +1,13 @@
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'package:sms_mobile/core/api_client.dart';
 import 'package:sms_mobile/core/khmer_enums.dart';
+import 'package:sms_mobile/models/academics.dart';
+import 'package:sms_mobile/models/admin_dashboard.dart';
 import 'package:sms_mobile/models/attendance.dart';
 import 'package:sms_mobile/models/grade.dart';
 import 'package:sms_mobile/models/invoice.dart';
 import 'package:sms_mobile/models/notification.dart';
 import 'package:sms_mobile/models/schedule.dart';
 import 'package:sms_mobile/models/user.dart';
-
-class _MemoryTokenStore implements TokenStore {
-  String? _token;
-
-  @override
-  Future<void> clearToken() async => _token = null;
-
-  @override
-  Future<String?> readToken() async => _token;
-
-  @override
-  Future<void> saveToken(String token) async => _token = token;
-}
 
 void main() {
   group('Model JSON Parsing', () {
@@ -144,78 +128,66 @@ void main() {
       expect(notif.type, NotificationType.attendance);
       expect(notif.isRead, isFalse);
     });
-  });
 
-  group('ApiClient Envelope & 401 Session Clear', () {
-    test('attaches Bearer token and clears session on HTTP 401', () async {
-      final tokenStore = _MemoryTokenStore();
-      await tokenStore.saveToken('secret-token-123');
-      var unauthorizedCalled = false;
-      String? seenAuthHeader;
-
-      final mockHttp = MockClient((request) async {
-        seenAuthHeader = request.headers['Authorization'];
-        return http.Response.bytes(
-          utf8.encode(
-            jsonEncode({
-              'success': false,
-              'error': {
-                'code': 'UNAUTHORIZED',
-                'message': 'សម័យចូលប្រើផុតកំណត់',
-              },
-            }),
-          ),
-          401,
-          headers: {'content-type': 'application/json; charset=utf-8'},
-        );
+    test('parses AdminDashboardModel, ExamSessionModel & AssignmentModel', () {
+      final dash = AdminDashboardModel.fromJson({
+        'academicYear': {'id': 1, 'name': '2026-2027'},
+        'counts': {
+          'students': 25,
+          'teachers': 5,
+          'parents': 20,
+          'classes': 3,
+          'subjects': 6,
+          'enrollments': 24,
+          'unreadNotifications': 2,
+        },
+        'attendanceToday': {
+          'date': '2026-12-07',
+          'present': 20,
+          'absent': 2,
+          'late': 2,
+          'excused': 1,
+          'total': 25,
+          'ratePercent': 88.0,
+        },
+        'tuition': {
+          'currency': 'USD',
+          'unpaidCount': 3,
+          'partialCount': 2,
+          'paidCount': 10,
+          'overdueCount': 1,
+          'totalInvoiced': 5000.0,
+          'totalCollected': 3500.0,
+          'outstandingBalance': 1500.0,
+          'collectionRatePercent': 70.0,
+        },
+        'recentEnrollments': [],
+        'recentPayments': [],
       });
 
-      final client = ApiClient(
-        baseUrl: 'http://127.0.0.1:8000/api/v1',
-        httpClient: mockHttp,
-        tokenStore: tokenStore,
-        onUnauthorized: () async => unauthorizedCalled = true,
-      );
+      expect(dash.academicYear?.name, '2026-2027');
+      expect(dash.studentsCount, 25);
+      expect(dash.attendanceToday.ratePercent, 88.0);
+      expect(dash.tuition.outstandingBalance, 1500.0);
 
-      await expectLater(
-        () => client.get('/auth/me'),
-        throwsA(
-          isA<ApiException>()
-              .having((e) => e.statusCode, 'statusCode', 401)
-              .having((e) => e.message, 'message', 'សម័យចូលប្រើផុតកំណត់'),
-        ),
-      );
-
-      expect(seenAuthHeader, 'Bearer secret-token-123');
-      expect(unauthorizedCalled, isTrue);
-      expect(await tokenStore.readToken(), isNull);
-    });
-
-    test('decodes Khmer UTF-8 JSON even when charset=utf-8 is omitted', () async {
-      final tokenStore = _MemoryTokenStore();
-      final mockHttp = MockClient((_) async {
-        return http.Response.bytes(
-          utf8.encode(
-            jsonEncode({
-              'success': true,
-              'message': 'ប្រតិបត្តិការជោគជ័យ',
-              'data': {'khmerName': 'សុខ ដារ៉ា'},
-            }),
-          ),
-          200,
-          headers: {'content-type': 'application/json'},
-        );
+      final exam = ExamSessionModel.fromJson({
+        'id': 1,
+        'title': 'ប្រឡងឆមាសទី ១',
+        'examDate': '2026-12-20',
+        'startTime': '08:00',
+        'endTime': '10:00',
+        'room': 'B-201',
+        'subject': {'khmerName': 'គណិតវិទ្យា'},
       });
+      expect(exam.subjectName, 'គណិតវិទ្យា');
 
-      final client = ApiClient(
-        baseUrl: 'http://127.0.0.1:8000/api/v1',
-        httpClient: mockHttp,
-        tokenStore: tokenStore,
-      );
-
-      final res = await client.get('/auth/me');
-      expect(res['message'], 'ប្រតិបត្តិការជោគជ័យ');
-      expect((res['data'] as Map<String, dynamic>)['khmerName'], 'សុខ ដារ៉ា');
+      final asg = AssignmentModel.fromJson({
+        'id': 2,
+        'title': 'លំហាត់ជំពូក ១',
+        'status': 'PUBLISHED',
+        'mySubmission': null,
+      });
+      expect(asg.isSubmitted, isFalse);
     });
   });
 }

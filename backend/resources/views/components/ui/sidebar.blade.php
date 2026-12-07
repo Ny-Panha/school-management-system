@@ -79,6 +79,12 @@
         <a href="{{ route('grades.index') }}" class="{{ $navLinkClass(request()->routeIs('grades.*') || request()->routeIs('students.transcript')) }}">
             <span>ពិន្ទុ និងព្រឹត្តិបត្រ</span>
         </a>
+        <a href="{{ route('exam-sessions.index') }}" class="{{ $navLinkClass(request()->routeIs('exam-sessions.*')) }}">
+            <span>កាលវិភាគប្រឡង</span>
+        </a>
+        <a href="{{ route('assignments.index') }}" class="{{ $navLinkClass(request()->routeIs('assignments.*')) }}">
+            <span>កិច្ចការផ្ទះ</span>
+        </a>
         @if ($isAdmin)
             <a href="{{ route('admin.tuition.index') }}" class="{{ $navLinkClass(request()->routeIs('admin.tuition.*')) }}">
                 <span>ថ្លៃសិក្សា និងការបង់ប្រាក់</span>

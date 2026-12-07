@@ -9,6 +9,7 @@ import 'package:sms_mobile/screens/login_screen.dart';
 import 'package:sms_mobile/services/auth_service.dart';
 import 'package:sms_mobile/services/sms_api_service.dart';
 import 'package:sms_mobile/widgets/attendance_toggle_row.dart';
+import 'package:sms_mobile/widgets/bottom_tab_nav.dart';
 import 'package:sms_mobile/widgets/schedule_card.dart';
 
 class _FakeTokenStore implements TokenStore {
@@ -123,5 +124,40 @@ void main() {
 
     await tester.tap(find.text('គណិតវិទ្យា'));
     expect(tapped, isTrue);
+  });
+
+  testWidgets('BottomTabNav renders distinct tabs for Student, Parent, and Admin', (
+    tester,
+  ) async {
+    Future<void> pumpNav(UserRole role) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            bottomNavigationBar: BottomTabNav(
+              role: role,
+              currentIndex: 0,
+              unreadNotifications: 0,
+              onTap: (_) {},
+            ),
+          ),
+        ),
+      );
+    }
+
+    await pumpNav(UserRole.student);
+    expect(find.text('ថ្ងៃនេះ'), findsOneWidget);
+    expect(find.text('កិច្ចការ'), findsOneWidget);
+    expect(find.text('សង្ខេបកូន'), findsNothing);
+
+    await pumpNav(UserRole.parent);
+    expect(find.text('សង្ខេបកូន'), findsOneWidget);
+    expect(find.text('ថ្លៃសិក្សា'), findsOneWidget);
+    expect(find.text('កិច្ចការ'), findsNothing);
+
+    await pumpNav(UserRole.admin);
+    expect(find.text('ទិដ្ឋភាពទូទៅ'), findsOneWidget);
+    expect(find.text('កាលវិភាគ'), findsOneWidget);
+    expect(find.text('ថ្លៃសិក្សា'), findsOneWidget);
   });
 }

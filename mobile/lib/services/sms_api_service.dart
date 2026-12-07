@@ -1,5 +1,7 @@
 import '../core/api_client.dart';
 import '../core/khmer_enums.dart';
+import '../models/academics.dart';
+import '../models/admin_dashboard.dart';
 import '../models/attendance.dart';
 import '../models/grade.dart';
 import '../models/invoice.dart';
@@ -194,5 +196,59 @@ class SmsApiService {
     final json = await _api.post('/notifications/read-all');
     final data = (json['data'] as Map<String, dynamic>?) ?? const {};
     return (data['updatedCount'] as num?)?.toInt() ?? 0;
+  }
+
+  Future<AdminDashboardModel> fetchAdminDashboard() async {
+    final json = await _api.get('/admin/dashboard');
+    return AdminDashboardModel.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
+  Future<List<ExamSessionModel>> fetchExamSessions({
+    int? classId,
+    String? status,
+  }) async {
+    final json = await _api.get(
+      '/exam-sessions',
+      query: {
+        'limit': 50,
+        'class_id': ?classId,
+        'status': ?status,
+      },
+    );
+    final data = (json['data'] as List?) ?? const [];
+    return data
+        .whereType<Map<String, dynamic>>()
+        .map(ExamSessionModel.fromJson)
+        .toList();
+  }
+
+  Future<List<AssignmentModel>> fetchAssignments({
+    int? classId,
+    String? status,
+  }) async {
+    final json = await _api.get(
+      '/assignments',
+      query: {
+        'limit': 50,
+        'class_id': ?classId,
+        'status': ?status,
+      },
+    );
+    final data = (json['data'] as List?) ?? const [];
+    return data
+        .whereType<Map<String, dynamic>>()
+        .map(AssignmentModel.fromJson)
+        .toList();
+  }
+
+  Future<SubmissionModel> submitAssignment({
+    required int assignmentId,
+    required String content,
+  }) async {
+    final json = await _api.post(
+      '/assignments/$assignmentId/submit',
+      body: {'content': content},
+    );
+    return SubmissionModel.fromJson(json['data'] as Map<String, dynamic>);
   }
 }

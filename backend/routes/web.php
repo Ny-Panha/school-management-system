@@ -8,9 +8,11 @@ use App\Http\Controllers\Web\Admin\StudentController;
 use App\Http\Controllers\Web\Admin\SubjectController;
 use App\Http\Controllers\Web\Admin\TeacherController;
 use App\Http\Controllers\Web\Admin\TuitionController;
+use App\Http\Controllers\Web\AssignmentController;
 use App\Http\Controllers\Web\AttendanceController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\ExamSessionController;
 use App\Http\Controllers\Web\GradeController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\ScheduleController;
@@ -56,6 +58,20 @@ Route::middleware(['auth', 'active.user', 'role:ADMIN,TEACHER'])->group(function
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
     Route::post('/notifications/broadcast', [NotificationController::class, 'broadcast'])->name('notifications.broadcast');
+
+    // Phase 2: Exam Sessions & Assignments (Admin & Teacher)
+    Route::get('/exam-sessions', [ExamSessionController::class, 'index'])->name('exam-sessions.index');
+    Route::post('/exam-sessions', [ExamSessionController::class, 'store'])->name('exam-sessions.store');
+    Route::patch('/exam-sessions/{examSession}', [ExamSessionController::class, 'update'])->name('exam-sessions.update');
+    Route::delete('/exam-sessions/{examSession}', [ExamSessionController::class, 'destroy'])->name('exam-sessions.destroy');
+
+    Route::get('/assignments', [AssignmentController::class, 'index'])->name('assignments.index');
+    Route::post('/assignments', [AssignmentController::class, 'store'])->name('assignments.store');
+    Route::get('/assignments/{assignment}', [AssignmentController::class, 'show'])->name('assignments.show');
+    Route::post('/assignments/{assignment}/publish', [AssignmentController::class, 'publish'])->name('assignments.publish');
+    Route::post('/assignments/{assignment}/close', [AssignmentController::class, 'close'])->name('assignments.close');
+    Route::delete('/assignments/{assignment}', [AssignmentController::class, 'destroy'])->name('assignments.destroy');
+    Route::post('/submissions/{submission}/grade', [AssignmentController::class, 'grade'])->name('submissions.grade');
 });
 
 Route::prefix('admin')

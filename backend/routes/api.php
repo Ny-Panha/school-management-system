@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AcademicYearController;
+use App\Http\Controllers\Api\V1\AdminDashboardController;
+use App\Http\Controllers\Api\V1\AssignmentController;
 use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EnrollmentController;
+use App\Http\Controllers\Api\V1\ExamSessionController;
 use App\Http\Controllers\Api\V1\GradeController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\InvoiceController;
@@ -31,6 +34,10 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::middleware(['auth:sanctum', 'active.user'])->group(function (): void {
+        // Admin Real-Time Dashboard Summary (MySQL live aggregates)
+        Route::get('/admin/dashboard', AdminDashboardController::class)
+            ->middleware('role:ADMIN');
+
         // Academic Years (read for all authenticated, write for ADMIN)
         Route::get('/academic-years', [AcademicYearController::class, 'index']);
         Route::middleware('role:ADMIN')->group(function (): void {
@@ -144,6 +151,30 @@ Route::prefix('v1')->group(function (): void {
         Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
         Route::middleware('role:ADMIN,TEACHER')->group(function (): void {
             Route::post('/notifications', [NotificationController::class, 'broadcast']);
+        });
+
+        // Phase 2: Exam Sessions
+        Route::get('/exam-sessions', [ExamSessionController::class, 'index']);
+        Route::middleware('role:ADMIN,TEACHER')->group(function (): void {
+            Route::post('/exam-sessions', [ExamSessionController::class, 'store']);
+            Route::patch('/exam-sessions/{examSession}', [ExamSessionController::class, 'update']);
+            Route::delete('/exam-sessions/{examSession}', [ExamSessionController::class, 'destroy']);
+        });
+
+        // Phase 2: Assignments & Submissions
+        Route::get('/assignments', [AssignmentController::class, 'index']);
+        Route::get('/assignments/{assignment}', [AssignmentController::class, 'show']);
+        Route::middleware('role:STUDENT')->group(function (): void {
+            Route::post('/assignments/{assignment}/submit', [AssignmentController::class, 'submit']);
+        });
+        Route::middleware('role:ADMIN,TEACHER')->group(function (): void {
+            Route::post('/assignments', [AssignmentController::class, 'store']);
+            Route::patch('/assignments/{assignment}', [AssignmentController::class, 'update']);
+            Route::delete('/assignments/{assignment}', [AssignmentController::class, 'destroy']);
+            Route::post('/assignments/{assignment}/publish', [AssignmentController::class, 'publish']);
+            Route::post('/assignments/{assignment}/close', [AssignmentController::class, 'close']);
+            Route::get('/assignments/{assignment}/submissions', [AssignmentController::class, 'submissions']);
+            Route::post('/submissions/{submission}/grade', [AssignmentController::class, 'grade']);
         });
     });
 });

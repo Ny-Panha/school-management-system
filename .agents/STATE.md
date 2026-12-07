@@ -1,6 +1,6 @@
 # Project State — School Management System (`school_management_system`)
 
-- **Last Session:** IDE (`Tasks` Task #3 — Timetable, Attendance, Grades/Transcript, Tuition & Notifications) — `2026-12-07 19:00 (+07:00)`
+- **Last Session:** IDE (Update `.agents/tasks.md` & `.agents/review.md` rules) — `2026-12-07 20:52 (+07:00)`
 - **Workspace Path:** `C:\Users\nhastar\Desktop\Project School`
 - **Git Branch:** `main` (`git init -b main` — uncommitted)
 
@@ -8,6 +8,7 @@
 
 ## Summary
 
+- **Agent Rules Updated (`.agents/tasks.md` & `.agents/review.md`):** Added `Dynamic DB Data Only (Zero Static/Mock UI Data)` and `Live Login & Integration Verification` rules so all agents enforce 100% live MySQL data and verify real login against `http://127.0.0.1:8000` + `config/cors.php`.
 - **Task #3 (Laravel) Completed — Remaining 5 Core Operational Modules (15/15 Tables Active Across Web Blade & `/api/v1` API):**
   1. **Schedules (`D10` `schedules`):**
      - `ScheduleService` with `DB::transaction` + `lockForUpdate()` on `classes` and strict overlap detection (`422` / `SCHEDULE_CONFLICT` across `class_id`, `teacher_id`, and `room`).

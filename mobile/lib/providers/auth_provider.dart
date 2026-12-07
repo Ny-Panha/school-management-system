@@ -132,7 +132,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> refreshUnreadCount() async {
-    if (!isAuthenticated || _user?.role == UserRole.admin) return;
+    if (!isAuthenticated) return;
     try {
       final res = await apiService.fetchNotifications(isRead: false);
       setUnreadNotifications(res.unreadCount ?? res.items.length);

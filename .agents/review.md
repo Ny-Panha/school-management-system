@@ -18,6 +18,10 @@ school_management_system
   - Backend/Web (`backend/`): `php artisan test`, `npm.cmd --prefix backend run build`
   - Mobile (`mobile/`): `flutter analyze`, `flutter test`
 - Protect Unrelated Work: Flag immediately if any patch accidentally touches `docs/`, `.env`, or unrelated unstaged edits.
+- Dynamic DB Data Only (Zero Static/Mock UI Data):
+  - NEVER hardcode static/dummy lists, stats, schedules, grades, or invoices in Blade views or Flutter screens. Every screen MUST fetch live dynamic data from MySQL via Eloquent (`backend/`) and `/api/v1` (`mobile/`).
+- Live Login & Integration Verification:
+  - In addition to unit/feature tests, verify a real login flow (`POST /api/v1/auth/login` with seeded MySQL user credentials and Web `/login` if touched) against `http://127.0.0.1:8000` (and confirm `config/cors.php` allows local Flutter Web/Mobile origins). If the local `:8000` server or MySQL is not running, clearly report it as a blocker instead of skipping silently.
 - Output Format: Reply to Nha in clear Khmer grouped by severity:
   - Critical (must fix before commit)
   - Warning (edge case / risky behavior)

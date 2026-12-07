@@ -122,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       textInputAction: TextInputAction.next,
                       decoration: const InputDecoration(
                         labelText: 'អ៊ីមែល ឬឈ្មោះអ្នកប្រើប្រាស់',
-                        hintText: 'student@sms.local',
+                        hintText: 'name@school.edu.kh',
                         prefixIcon: Icon(Icons.person_outline_rounded),
                       ),
                       validator: (value) {
