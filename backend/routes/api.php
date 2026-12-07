@@ -1,0 +1,92 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AcademicYearController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\EnrollmentController;
+use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\ParentController;
+use App\Http\Controllers\Api\V1\SchoolClassController;
+use App\Http\Controllers\Api\V1\StudentController;
+use App\Http\Controllers\Api\V1\SubjectController;
+use App\Http\Controllers\Api\V1\TeacherController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function (): void {
+    Route::get('/health', HealthController::class);
+
+    Route::prefix('auth')->group(function (): void {
+        Route::post('/login', [AuthController::class, 'login'])
+            ->middleware('throttle:login');
+
+        Route::middleware(['auth:sanctum', 'active.user'])->group(function (): void {
+            Route::post('/logout', [AuthController::class, 'logout']);
+            Route::get('/me', [AuthController::class, 'me']);
+        });
+    });
+
+    Route::middleware(['auth:sanctum', 'active.user'])->group(function (): void {
+        // Academic Years (read for all authenticated, write for ADMIN)
+        Route::get('/academic-years', [AcademicYearController::class, 'index']);
+        Route::middleware('role:ADMIN')->group(function (): void {
+            Route::post('/academic-years', [AcademicYearController::class, 'store']);
+            Route::patch('/academic-years/{academicYear}', [AcademicYearController::class, 'update']);
+            Route::post('/academic-years/{academicYear}/set-current', [AcademicYearController::class, 'setCurrent']);
+            Route::delete('/academic-years/{academicYear}', [AcademicYearController::class, 'destroy']);
+        });
+
+        // Classes (scoped read for all authenticated, write for ADMIN)
+        Route::get('/classes', [SchoolClassController::class, 'index']);
+        Route::get('/classes/{schoolClass}', [SchoolClassController::class, 'show']);
+        Route::middleware('role:ADMIN')->group(function (): void {
+            Route::post('/classes', [SchoolClassController::class, 'store']);
+            Route::patch('/classes/{schoolClass}', [SchoolClassController::class, 'update']);
+            Route::delete('/classes/{schoolClass}', [SchoolClassController::class, 'destroy']);
+        });
+
+        // Subjects (read for all authenticated, write for ADMIN)
+        Route::get('/subjects', [SubjectController::class, 'index']);
+        Route::middleware('role:ADMIN')->group(function (): void {
+            Route::post('/subjects', [SubjectController::class, 'store']);
+            Route::patch('/subjects/{subject}', [SubjectController::class, 'update']);
+            Route::delete('/subjects/{subject}', [SubjectController::class, 'destroy']);
+        });
+
+        // Students
+        Route::get('/students', [StudentController::class, 'index'])->middleware('role:ADMIN,TEACHER');
+        Route::get('/students/{student}', [StudentController::class, 'show']);
+        Route::middleware('role:ADMIN')->group(function (): void {
+            Route::post('/students', [StudentController::class, 'store']);
+            Route::patch('/students/{student}', [StudentController::class, 'update']);
+            Route::delete('/students/{student}', [StudentController::class, 'destroy']);
+            Route::post('/students/{student}/parents', [StudentController::class, 'linkParent']);
+            Route::delete('/students/{student}/parents/{parent}', [StudentController::class, 'unlinkParent']);
+        });
+
+        // Teachers
+        Route::get('/teachers', [TeacherController::class, 'index'])->middleware('role:ADMIN,TEACHER');
+        Route::get('/teachers/{teacher}', [TeacherController::class, 'show'])->middleware('role:ADMIN,TEACHER');
+        Route::middleware('role:ADMIN')->group(function (): void {
+            Route::post('/teachers', [TeacherController::class, 'store']);
+            Route::patch('/teachers/{teacher}', [TeacherController::class, 'update']);
+            Route::delete('/teachers/{teacher}', [TeacherController::class, 'destroy']);
+        });
+
+        // Parents
+        Route::get('/parents', [ParentController::class, 'index'])->middleware('role:ADMIN');
+        Route::get('/parents/{parent}', [ParentController::class, 'show'])->middleware('role:ADMIN,PARENT');
+        Route::patch('/parents/{parent}', [ParentController::class, 'update'])->middleware('role:ADMIN,PARENT');
+        Route::middleware('role:ADMIN')->group(function (): void {
+            Route::post('/parents', [ParentController::class, 'store']);
+            Route::delete('/parents/{parent}', [ParentController::class, 'destroy']);
+        });
+
+        // Enrollments (scoped read for all authenticated, write for ADMIN)
+        Route::get('/enrollments', [EnrollmentController::class, 'index']);
+        Route::middleware('role:ADMIN')->group(function (): void {
+            Route::post('/enrollments', [EnrollmentController::class, 'store']);
+            Route::post('/enrollments/bulk', [EnrollmentController::class, 'bulkStore']);
+            Route::patch('/enrollments/{enrollment}', [EnrollmentController::class, 'update']);
+            Route::delete('/enrollments/{enrollment}', [EnrollmentController::class, 'destroy']);
+        });
+    });
+});

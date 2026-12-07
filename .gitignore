@@ -1,0 +1,62 @@
+# Dependencies (Composer & Node)
+/backend/vendor/
+/backend/node_modules/
+node_modules/
+
+# Laravel environment, caches & build outputs
+.env
+.env.backup
+.env.production
+/backend/.env
+/backend/.env.backup
+/backend/.env.production
+/backend/.phpunit.result.cache
+/backend/public/build/
+/backend/public/hot
+/backend/public/storage
+/backend/storage/*.key
+/backend/storage/pail
+/backend/bootstrap/cache/*.php
+!/backend/bootstrap/cache/.gitignore
+Homestead.json
+Homestead.yaml
+auth.json
+
+# General build outputs
+dist/
+build/
+out/
+
+# Flutter / Dart (mobile/)
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+/mobile/build/
+/mobile/.metadata
+/mobile/ios/Flutter/Generated.xcconfig
+/mobile/ios/Flutter/flutter_export_environment.sh
+/mobile/android/local.properties
+/mobile/android/.gradle/
+/mobile/android/app/debug/
+/mobile/android/app/profile/
+/mobile/android/app/release/
+
+# Testing & coverage
+coverage/
+
+# Logs
+logs/
+*.log
+
+# IDE & OS temp files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+!.vscode/extensions.json
+.idea/
+.phpunit.cache/
