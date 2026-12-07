@@ -68,20 +68,28 @@
         @endif
 
         <div class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            ប្រតិបត្តិការ (Task #3+)
+            ប្រតិបត្តិការសាលា
         </div>
-        <span class="block rounded-lg px-3 py-2 text-slate-400">កាលវិភាគសិក្សា</span>
-        <span class="block rounded-lg px-3 py-2 text-slate-400">វត្តមាន</span>
-        <span class="block rounded-lg px-3 py-2 text-slate-400">ពិន្ទុ និងប្រតិបត្តិពិន្ទុ</span>
+        <a href="{{ route('schedules.index') }}" class="{{ $navLinkClass(request()->routeIs('schedules.*')) }}">
+            <span>កាលវិភាគ</span>
+        </a>
+        <a href="{{ route('attendance.index') }}" class="{{ $navLinkClass(request()->routeIs('attendance.*')) }}">
+            <span>វត្តមាន</span>
+        </a>
+        <a href="{{ route('grades.index') }}" class="{{ $navLinkClass(request()->routeIs('grades.*') || request()->routeIs('students.transcript')) }}">
+            <span>ពិន្ទុ និងព្រឹត្តិបត្រ</span>
+        </a>
         @if ($isAdmin)
-            <span class="block rounded-lg px-3 py-2 text-slate-400">វិក្កយបត្រ និងការបង់ប្រាក់</span>
+            <a href="{{ route('admin.tuition.index') }}" class="{{ $navLinkClass(request()->routeIs('admin.tuition.*')) }}">
+                <span>ថ្លៃសិក្សា និងការបង់ប្រាក់</span>
+            </a>
         @endif
-        <span class="flex items-center justify-between rounded-lg px-3 py-2 text-slate-400">
+        <a href="{{ route('notifications.index') }}" class="{{ $navLinkClass(request()->routeIs('notifications.*')) }}">
             <span>សារជូនដំណឹង</span>
             @if ($unreadNotifications > 0)
-                <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">{{ $unreadNotifications }}</span>
+                <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700 tabular-nums">{{ $unreadNotifications }}</span>
             @endif
-        </span>
+        </a>
     </nav>
 
     <div class="border-t border-slate-200 p-4">

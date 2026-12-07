@@ -1,8 +1,15 @@
 @props([
     'title' => 'ផ្ទាំងគ្រប់គ្រង',
     'currentAcademicYear' => null,
-    'unreadNotifications' => 0,
+    'unreadNotifications' => null,
 ])
+
+@php
+    $resolvedUnread = $unreadNotifications ?? (auth()->check()
+        ? \App\Models\SmsNotification::query()->where('recipient_user_id', auth()->id())->where('is_read', false)->count()
+        : 0);
+    $resolvedYear = $currentAcademicYear ?? \App\Models\AcademicYear::query()->where('is_current', true)->value('name');
+@endphp
 
 <!DOCTYPE html>
 <html lang="km">
@@ -29,7 +36,7 @@
         ></div>
 
         <!-- Reusable Role-Aware Sidebar -->
-        <x-ui.sidebar :unreadNotifications="$unreadNotifications" />
+        <x-ui.sidebar :unreadNotifications="$resolvedUnread" />
 
         <!-- Main Area -->
         <div class="flex min-w-0 flex-1 flex-col">
@@ -51,9 +58,16 @@
                         {{ $actions }}
                     @endisset
 
-                    @if ($currentAcademicYear)
+                    <a href="{{ route('notifications.index') }}" class="relative rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50" aria-label="សារជូនដំណឹង">
+                        🔔
+                        @if ($resolvedUnread > 0)
+                            <span class="ml-1 rounded-full bg-rose-600 px-1.5 py-0.5 text-[11px] font-bold text-white tabular-nums">{{ $resolvedUnread }}</span>
+                        @endif
+                    </a>
+
+                    @if ($resolvedYear)
                         <span class="hidden rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 sm:inline-flex">
-                            ឆ្នាំសិក្សា៖ {{ $currentAcademicYear }}
+                            ឆ្នាំសិក្សា៖ {{ $resolvedYear }}
                         </span>
                     @endif
                 </div>

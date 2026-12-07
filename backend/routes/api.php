@@ -1,10 +1,16 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AcademicYearController;
+use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EnrollmentController;
+use App\Http\Controllers\Api\V1\GradeController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\InvoiceController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ParentController;
+use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\SchoolClassController;
 use App\Http\Controllers\Api\V1\StudentController;
 use App\Http\Controllers\Api\V1\SubjectController;
@@ -87,6 +93,57 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/enrollments/bulk', [EnrollmentController::class, 'bulkStore']);
             Route::patch('/enrollments/{enrollment}', [EnrollmentController::class, 'update']);
             Route::delete('/enrollments/{enrollment}', [EnrollmentController::class, 'destroy']);
+        });
+
+        // Schedules (scoped read for all authenticated, write for ADMIN)
+        Route::get('/schedules', [ScheduleController::class, 'index']);
+        Route::middleware('role:ADMIN')->group(function (): void {
+            Route::post('/schedules', [ScheduleController::class, 'store']);
+            Route::patch('/schedules/{schedule}', [ScheduleController::class, 'update']);
+            Route::delete('/schedules/{schedule}', [ScheduleController::class, 'destroy']);
+        });
+
+        // Attendance (scoped read & summary for all authenticated, marking for ADMIN & TEACHER)
+        Route::get('/attendances', [AttendanceController::class, 'index']);
+        Route::get('/students/{student}/attendance-summary', [AttendanceController::class, 'studentSummary']);
+        Route::middleware('role:ADMIN,TEACHER')->group(function (): void {
+            Route::get('/attendances/roster', [AttendanceController::class, 'roster']);
+            Route::post('/attendances/batch', [AttendanceController::class, 'batch']);
+            Route::post('/attendances/bulk', [AttendanceController::class, 'batch']);
+            Route::patch('/attendances/{attendance}', [AttendanceController::class, 'update']);
+        });
+
+        // Grades & Transcript (scoped published read for Student/Parent, grading for ADMIN & TEACHER, lock for ADMIN)
+        Route::get('/grades', [GradeController::class, 'index']);
+        Route::get('/students/{student}/transcript', [GradeController::class, 'transcript']);
+        Route::middleware('role:ADMIN,TEACHER')->group(function (): void {
+            Route::post('/grades/batch', [GradeController::class, 'batch']);
+            Route::post('/grades/bulk', [GradeController::class, 'batch']);
+            Route::patch('/grades/{grade}', [GradeController::class, 'update']);
+            Route::post('/grades/publish', [GradeController::class, 'publish']);
+        });
+        Route::middleware('role:ADMIN')->group(function (): void {
+            Route::post('/grades/lock', [GradeController::class, 'lock']);
+        });
+
+        // Tuition Invoices & Payments (scoped read for Student/Parent/Admin, write for ADMIN)
+        Route::get('/invoices', [InvoiceController::class, 'index']);
+        Route::get('/invoices/{invoice}', [InvoiceController::class, 'show']);
+        Route::get('/payments', [PaymentController::class, 'index']);
+        Route::middleware('role:ADMIN')->group(function (): void {
+            Route::post('/invoices', [InvoiceController::class, 'store']);
+            Route::post('/invoices/bulk', [InvoiceController::class, 'bulkStore']);
+            Route::post('/invoices/{invoice}/cancel', [InvoiceController::class, 'cancel']);
+            Route::post('/payments', [PaymentController::class, 'store']);
+            Route::post('/payments/{payment}/void', [PaymentController::class, 'void']);
+        });
+
+        // Notifications (own inbox for all authenticated, broadcast for ADMIN & TEACHER)
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
+        Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
+        Route::middleware('role:ADMIN,TEACHER')->group(function (): void {
+            Route::post('/notifications', [NotificationController::class, 'broadcast']);
         });
     });
 });

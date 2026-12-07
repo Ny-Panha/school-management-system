@@ -7,8 +7,13 @@ use App\Http\Controllers\Web\Admin\SchoolClassController;
 use App\Http\Controllers\Web\Admin\StudentController;
 use App\Http\Controllers\Web\Admin\SubjectController;
 use App\Http\Controllers\Web\Admin\TeacherController;
+use App\Http\Controllers\Web\Admin\TuitionController;
+use App\Http\Controllers\Web\AttendanceController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\GradeController;
+use App\Http\Controllers\Web\NotificationController;
+use App\Http\Controllers\Web\ScheduleController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +36,26 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 Route::middleware(['auth', 'active.user', 'role:ADMIN,TEACHER'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Schedules (Admin & Teacher view)
+    Route::get('/schedules', [ScheduleController::class, 'index'])->name('schedules.index');
+
+    // Attendance (Admin & Teacher batch marking + history)
+    Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::post('/attendance/batch', [AttendanceController::class, 'batch'])->name('attendance.batch');
+    Route::patch('/attendance/{attendance}', [AttendanceController::class, 'update'])->name('attendance.update');
+
+    // Grades & Printable Transcript
+    Route::get('/grades', [GradeController::class, 'index'])->name('grades.index');
+    Route::post('/grades/batch', [GradeController::class, 'batch'])->name('grades.batch');
+    Route::post('/grades/publish', [GradeController::class, 'publish'])->name('grades.publish');
+    Route::get('/students/{student}/transcript', [GradeController::class, 'transcript'])->name('students.transcript');
+
+    // Notifications Inbox & Broadcast
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::post('/notifications/broadcast', [NotificationController::class, 'broadcast'])->name('notifications.broadcast');
 });
 
 Route::prefix('admin')
@@ -75,4 +100,19 @@ Route::prefix('admin')
         Route::post('enrollments/bulk', [EnrollmentController::class, 'bulkStore'])->name('enrollments.bulk');
         Route::patch('enrollments/{enrollment}', [EnrollmentController::class, 'update'])->name('enrollments.update');
         Route::delete('enrollments/{enrollment}', [EnrollmentController::class, 'destroy'])->name('enrollments.destroy');
+
+        // Admin-only Schedule CRUD & Grade Lock
+        Route::post('schedules', [ScheduleController::class, 'store'])->name('schedules.store');
+        Route::patch('schedules/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');
+        Route::delete('schedules/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
+        Route::post('grades/lock', [GradeController::class, 'lock'])->name('grades.lock');
+
+        // Tuition Invoices & Payments (Admin only)
+        Route::get('tuition', [TuitionController::class, 'index'])->name('tuition.index');
+        Route::post('tuition/invoices', [TuitionController::class, 'storeInvoice'])->name('tuition.invoices.store');
+        Route::post('tuition/invoices/bulk', [TuitionController::class, 'bulkInvoices'])->name('tuition.invoices.bulk');
+        Route::get('tuition/invoices/{invoice}', [TuitionController::class, 'show'])->name('tuition.show');
+        Route::post('tuition/invoices/{invoice}/cancel', [TuitionController::class, 'cancelInvoice'])->name('tuition.invoices.cancel');
+        Route::post('tuition/payments', [TuitionController::class, 'storePayment'])->name('tuition.payments.store');
+        Route::post('tuition/payments/{payment}/void', [TuitionController::class, 'voidPayment'])->name('tuition.payments.void');
     });
