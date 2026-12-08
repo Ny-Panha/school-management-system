@@ -1,6 +1,6 @@
 # Project State — School Management System (`school_management_system`)
 
-- **Last Session:** IDE (Update `.agents/tasks.md` & `.agents/review.md` rules) — `2026-12-07 20:52 (+07:00)`
+- **Last Session:** IDE (Rebuilt detailed root `README.md` with badges, Mermaid architecture diagram, tech stack breakdown, RBAC, 18 tables, API & screens overview) — `2026-12-08 11:42 (+07:00)`
 - **Workspace Path:** `C:\Users\nhastar\Desktop\Project School`
 - **Git Branch:** `main` (`git init -b main` — uncommitted)
 
@@ -8,6 +8,16 @@
 
 ## Summary
 
+- **Batch 1 — Security & Profile Implemented (`backend/` + `mobile/`):**
+  1. **Change Password (All Roles):** Added `POST /api/v1/auth/change-password` (`AuthController::changePassword` + `ChangePasswordRequest` + `UserSecurityService::changePassword` revoking all other Sanctum tokens), Web `GET/POST /account/password` (`pages/account/password.blade.php` + sidebar link), and Mobile dialog on `NotificationsProfileScreen`.
+  2. **Admin User Controls (Reset Password & Suspend/Activate):** Added `GET /api/v1/users`, `POST /api/v1/users/{user}/reset-password`, `PATCH /api/v1/users/{user}/status` (`Api\V1\UserController` + `UserSecurityService` revoking target tokens & blocking self-suspension), Web `pages/admin/users/index.blade.php` (`Web\Admin\UserController` + sidebar link), and Mobile `គណនីអ្នកប្រើ` section in `AdminManageHubScreen`.
+  3. **Mobile Profile Enhancements (`NotificationsProfileScreen`):** Enriched `UserProfileFormatter::detailed` with Student `currentClass` (code, name, room, roll number, homeroom teacher name & phone); added Student detailed info display + Parent self-service contact edit dialog (`PATCH /api/v1/parents/{parent}`) with live `AuthProvider.refreshProfile()`.
+  4. **Verification:** `php artisan test --filter=UserSecurityAndProfileTest` (4/4 passed, 39 assertions), `pint --test` (passed), `flutter analyze` (0 issues), `flutter test` (14/14 passed). Note: older backend tests rely on `DatabaseSeeder` which was intentionally emptied.
+- **Mobile Quick Wins Implemented (`mobile/`):**
+  1. **Weekly Timetable (Student & Parent):** Added `/app/timetable` and `/parent/timetable` routes (`router.dart`, `role_shell_screen.dart`), linked from `StudentTodayScreen` and `ParentOverviewScreen`.
+  2. **Parent Assignments View:** Added `/parent/assignments` route, `studentId` filter in `SmsApiService.fetchAssignments`, and read-only Parent support + child-switch reload in `StudentAcademicsScreen`.
+  3. **Student Tuition:** Added `/app/tuition` route (`TuitionScreen`) linked from `StudentTodayScreen`.
+  4. **Admin Mobile Bulk / Cancel / Unlink UI:** Added `initialBulkMode` shortcuts (`ចេញទាំងថ្នាក់` on `AdminTuitionScreen`, `ចុះឈ្មោះជាក្រុម` on `AdminManageHubScreen`), `បោះបង់វិក្កយបត្រ` (`cancelInvoice`) in `showInvoicePaymentDialog`, `InvoiceStatus.cancelled` filter chip, and removable child `InputChip`s (`unlinkStudentParent`) on `AdminManageHubScreen` Parents list.
 - **Agent Rules Updated (`.agents/tasks.md` & `.agents/review.md`):** Added `Dynamic DB Data Only (Zero Static/Mock UI Data)` and `Live Login & Integration Verification` rules so all agents enforce 100% live MySQL data and verify real login against `http://127.0.0.1:8000` + `config/cors.php`.
 - **Task #3 (Laravel) Completed — Remaining 5 Core Operational Modules (15/15 Tables Active Across Web Blade & `/api/v1` API):**
   1. **Schedules (`D10` `schedules`):**

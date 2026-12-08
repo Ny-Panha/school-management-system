@@ -131,6 +131,24 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> refreshProfile() async {
+    if (!isAuthenticated) return;
+    try {
+      final fresh = await authService.restoreSession();
+      if (fresh != null) {
+        final previousChildId = _selectedChildId;
+        _setAuthenticatedUser(fresh);
+        if (previousChildId != null &&
+            fresh.children.any((c) => c.id == previousChildId)) {
+          _selectedChildId = previousChildId;
+          notifyListeners();
+        }
+      }
+    } catch (_) {
+      // Non-fatal profile refresh failure.
+    }
+  }
+
   Future<void> refreshUnreadCount() async {
     if (!isAuthenticated) return;
     try {

@@ -394,3 +394,43 @@ class EnrollmentRecordModel {
     );
   }
 }
+
+class UserAccountModel {
+  const UserAccountModel({
+    required this.id,
+    required this.username,
+    required this.email,
+    required this.fullName,
+    required this.role,
+    required this.status,
+    this.phone,
+    this.roleLabelKm,
+    this.lastLoginAt,
+  });
+
+  final int id;
+  final String username;
+  final String email;
+  final String fullName;
+  final String? phone;
+  final String role;
+  final String? roleLabelKm;
+  final String status;
+  final String? lastLoginAt;
+
+  bool get isActive => status == 'ACTIVE';
+
+  factory UserAccountModel.fromJson(Map<String, dynamic> json) {
+    return UserAccountModel(
+      id: (json['id'] as num).toInt(),
+      username: (json['username'] ?? '') as String,
+      email: (json['email'] ?? '') as String,
+      fullName: (json['fullName'] ?? '') as String,
+      phone: json['phone'] as String?,
+      role: (json['role'] ?? 'STUDENT') as String,
+      roleLabelKm: json['roleLabelKm'] as String?,
+      status: (json['status'] ?? 'ACTIVE') as String,
+      lastLoginAt: json['lastLoginAt'] as String?,
+    );
+  }
+}

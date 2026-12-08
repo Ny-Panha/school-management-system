@@ -42,6 +42,23 @@ class AuthService {
     return AuthUser.fromJson(data);
   }
 
+  Future<int> changePassword({
+    required String currentPassword,
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    final json = await _api.post(
+      '/auth/change-password',
+      body: {
+        'current_password': currentPassword,
+        'new_password': newPassword,
+        'new_password_confirmation': confirmPassword,
+      },
+    );
+    final data = (json['data'] as Map<String, dynamic>?) ?? const {};
+    return (data['revokedOtherTokens'] as num?)?.toInt() ?? 0;
+  }
+
   Future<void> logout() async {
     try {
       await _api.post('/auth/logout', skipAuthClearOn401: true);

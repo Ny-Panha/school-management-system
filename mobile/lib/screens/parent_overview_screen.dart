@@ -205,6 +205,28 @@ class _ParentOverviewScreenState extends State<ParentOverviewScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('parent_weekly_timetable_button'),
+                  onPressed: () => context.go('/parent/timetable'),
+                  icon: const Icon(Icons.calendar_view_week_rounded, size: 18),
+                  label: const Text('កាលវិភាគ ១ សប្ដាហ៍'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('parent_assignments_button'),
+                  onPressed: () => context.go('/parent/assignments'),
+                  icon: const Icon(Icons.assignment_outlined, size: 18),
+                  label: const Text('កិច្ចការ និងប្រឡង'),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 18),
           Text(
             'ការប្រឡងជិតមកដល់របស់កូន',

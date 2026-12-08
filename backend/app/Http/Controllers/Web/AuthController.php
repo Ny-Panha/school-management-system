@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Web;
 
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\UserSecurityService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,6 +16,8 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    public function __construct(private readonly UserSecurityService $securityService) {}
+
     public function showLogin(): View
     {
         return view('pages.auth.login');
@@ -70,5 +74,37 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login')->with('status', 'ចាកចេញពីប្រព័ន្ធជោគជ័យ');
+    }
+
+    public function showChangePassword(): View
+    {
+        return view('pages.account.password');
+    }
+
+    public function changePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'string', 'max:128'],
+            'new_password' => ['required', 'string', 'min:8', 'max:128', 'confirmed'],
+        ], [
+            'current_password.required' => 'សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្ន',
+            'new_password.required' => 'សូមបញ្ចូលពាក្យសម្ងាត់ថ្មី',
+            'new_password.min' => 'ពាក្យសម្ងាត់ថ្មីត្រូវមានយ៉ាងតិច ៨ តួអក្សរ',
+            'new_password.confirmed' => 'ការបញ្ជាក់ពាក្យសម្ងាត់ថ្មីមិនត្រូវគ្នាទេ',
+        ]);
+
+        try {
+            $this->securityService->changePassword(
+                $request->user(),
+                (string) $validated['current_password'],
+                (string) $validated['new_password'],
+            );
+        } catch (BusinessRuleException $e) {
+            return back()->withErrors(['current_password' => $e->getMessage()]);
+        }
+
+        $request->session()->regenerate();
+
+        return back()->with('status', 'បានប្តូរពាក្យសម្ងាត់ដោយជោគជ័យ និងបានចាកចេញពីឧបករណ៍ផ្សេងៗរួចរាល់');
     }
 }

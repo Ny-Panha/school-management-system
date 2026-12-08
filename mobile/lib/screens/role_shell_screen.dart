@@ -75,15 +75,19 @@ class RoleShellScreen extends StatelessWidget {
     if (path.startsWith('/teacher/notifications')) return 'សារជូនដំណឹង និងគណនី';
 
     if (path.startsWith('/parent/overview')) return 'សង្ខេបព័ត៌មានកូន';
+    if (path.startsWith('/parent/timetable')) return 'កាលវិភាគរបស់កូន';
+    if (path.startsWith('/parent/assignments')) return 'កិច្ចការ និងប្រឡងរបស់កូន';
     if (path.startsWith('/parent/attendance')) return 'វត្តមានរបស់កូន';
     if (path.startsWith('/parent/grades')) return 'ពិន្ទុ និងព្រឹត្តិបត្រកូន';
     if (path.startsWith('/parent/tuition')) return 'ថ្លៃសិក្សារបស់កូន';
     if (path.startsWith('/parent/notifications')) return 'សារជូនដំណឹង និងគណនី';
 
     if (path.startsWith('/app/today')) return 'ថ្ងៃនេះ';
+    if (path.startsWith('/app/timetable')) return 'កាលវិភាគប្រចាំសប្តាហ៍';
     if (path.startsWith('/app/academics')) return 'កិច្ចការ និងប្រឡង';
     if (path.startsWith('/app/attendance')) return 'វត្តមានសិស្ស';
     if (path.startsWith('/app/grades')) return 'ពិន្ទុ និងព្រឹត្តិបត្រ';
+    if (path.startsWith('/app/tuition')) return 'វិក្កយបត្រថ្លៃសិក្សា';
     if (path.startsWith('/app/notifications')) return 'សារជូនដំណឹង និងគណនី';
     return 'ប្រព័ន្ធគ្រប់គ្រងសាលា';
   }
@@ -96,6 +100,11 @@ class RoleShellScreen extends StatelessWidget {
     return 0;
   }
 
+  bool _isSubRoute(UserRole role, String path) {
+    final paths = _pathsForRole(role);
+    return !paths.any((p) => path.startsWith(p));
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
@@ -103,6 +112,7 @@ class RoleShellScreen extends StatelessWidget {
     final role = user?.role ?? UserRole.student;
     final paths = _pathsForRole(role);
     final currentIndex = _indexForLocation(role, location);
+    final isSubRoute = _isSubRoute(role, location);
     final children = user?.children ?? const [];
     final selectedChild = auth.selectedChild;
     final items = navItemsForRole(role);
@@ -211,6 +221,13 @@ class RoleShellScreen extends StatelessWidget {
                       AppBar(
                         title: Text(_titleForLocation(location)),
                         automaticallyImplyLeading: false,
+                        leading: isSubRoute
+                            ? IconButton(
+                                tooltip: 'ត្រឡប់ក្រោយ',
+                                icon: const Icon(Icons.arrow_back_rounded),
+                                onPressed: () => context.go(paths.first),
+                              )
+                            : null,
                         actions: [
                           if (user != null)
                             Padding(
@@ -243,6 +260,13 @@ class RoleShellScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: Text(_titleForLocation(location)),
+            leading: isSubRoute
+                ? IconButton(
+                    tooltip: 'ត្រឡប់ក្រោយ',
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    onPressed: () => context.go(paths.first),
+                  )
+                : null,
             bottom: role == UserRole.parent && selectedChild != null
                 ? _buildParentChildBar(auth, children, selectedChild)
                 : null,

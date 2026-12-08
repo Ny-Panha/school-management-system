@@ -142,11 +142,33 @@ class _StudentTodayScreenState extends State<StudentTodayScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('student_weekly_timetable_button'),
+                  onPressed: () => context.go('/app/timetable'),
+                  icon: const Icon(Icons.calendar_view_week_rounded, size: 18),
+                  label: const Text('កាលវិភាគ ១ សប្ដាហ៍'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('student_tuition_button'),
+                  onPressed: () => context.go('/app/tuition'),
+                  icon: const Icon(Icons.receipt_long_outlined, size: 18),
+                  label: const Text('វិក្កយបត្រថ្លៃសិក្សា'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
           _SectionHeader(
             title: 'កាលវិភាគសិក្សាថ្ងៃនេះ',
-            actionLabel: 'កិច្ចការ និងប្រឡង',
-            onAction: () => context.go('/app/academics'),
+            actionLabel: 'ពេញ ១ សប្ដាហ៍',
+            onAction: () => context.go('/app/timetable'),
           ),
           const SizedBox(height: 8),
           if (_todaySchedules.isEmpty)

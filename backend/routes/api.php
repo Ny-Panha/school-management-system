@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\SchoolClassController;
 use App\Http\Controllers\Api\V1\StudentController;
 use App\Http\Controllers\Api\V1\SubjectController;
 use App\Http\Controllers\Api\V1\TeacherController;
+use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -30,6 +31,7 @@ Route::prefix('v1')->group(function (): void {
         Route::middleware(['auth:sanctum', 'active.user'])->group(function (): void {
             Route::post('/logout', [AuthController::class, 'logout']);
             Route::get('/me', [AuthController::class, 'me']);
+            Route::post('/change-password', [AuthController::class, 'changePassword']);
         });
     });
 
@@ -37,6 +39,13 @@ Route::prefix('v1')->group(function (): void {
         // Admin Real-Time Dashboard Summary (MySQL live aggregates)
         Route::get('/admin/dashboard', AdminDashboardController::class)
             ->middleware('role:ADMIN');
+
+        // Admin User Security & Account Controls
+        Route::middleware('role:ADMIN')->group(function (): void {
+            Route::get('/users', [UserController::class, 'index']);
+            Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword']);
+            Route::patch('/users/{user}/status', [UserController::class, 'updateStatus']);
+        });
 
         // Academic Years (read for all authenticated, write for ADMIN)
         Route::get('/academic-years', [AcademicYearController::class, 'index']);

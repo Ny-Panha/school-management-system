@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\Admin\StudentController;
 use App\Http\Controllers\Web\Admin\SubjectController;
 use App\Http\Controllers\Web\Admin\TeacherController;
 use App\Http\Controllers\Web\Admin\TuitionController;
+use App\Http\Controllers\Web\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Web\AssignmentController;
 use App\Http\Controllers\Web\AttendanceController;
 use App\Http\Controllers\Web\AuthController;
@@ -38,6 +39,8 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 Route::middleware(['auth', 'active.user', 'role:ADMIN,TEACHER'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/account/password', [AuthController::class, 'showChangePassword'])->name('account.password.edit');
+    Route::post('/account/password', [AuthController::class, 'changePassword'])->name('account.password.update');
 
     // Schedules (Admin & Teacher view)
     Route::get('/schedules', [ScheduleController::class, 'index'])->name('schedules.index');
@@ -122,6 +125,11 @@ Route::prefix('admin')
         Route::patch('schedules/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');
         Route::delete('schedules/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
         Route::post('grades/lock', [GradeController::class, 'lock'])->name('grades.lock');
+
+        // Admin User Security & Account Controls
+        Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::post('users/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->name('users.reset-password');
+        Route::patch('users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('users.status');
 
         // Tuition Invoices & Payments (Admin only)
         Route::get('tuition', [TuitionController::class, 'index'])->name('tuition.index');

@@ -1026,6 +1026,7 @@ class SmsApiService {
 
   Future<List<AssignmentModel>> fetchAssignments({
     int? classId,
+    int? studentId,
     String? status,
   }) async {
     final json = await _api.get(
@@ -1033,6 +1034,7 @@ class SmsApiService {
       query: {
         'limit': 50,
         'class_id': ?classId,
+        'student_id': ?studentId,
         'status': ?status,
       },
     );
@@ -1052,5 +1054,70 @@ class SmsApiService {
       body: {'content': content},
     );
     return SubmissionModel.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
+  // ---------------------------------------------------------------------------
+  // User Security & Self-Service Profile
+  // ---------------------------------------------------------------------------
+
+  Future<List<UserAccountModel>> fetchUsers({
+    String? search,
+    String? role,
+    String? status,
+  }) async {
+    final json = await _api.get(
+      '/users',
+      query: {
+        'limit': 100,
+        'search': ?search,
+        'role': ?role,
+        'status': ?status,
+      },
+    );
+    final data = (json['data'] as List?) ?? const [];
+    return data
+        .whereType<Map<String, dynamic>>()
+        .map(UserAccountModel.fromJson)
+        .toList();
+  }
+
+  Future<int> resetUserPassword({
+    required int userId,
+    required String newPassword,
+  }) async {
+    final json = await _api.post(
+      '/users/$userId/reset-password',
+      body: {'new_password': newPassword},
+    );
+    final data = (json['data'] as Map<String, dynamic>?) ?? const {};
+    return (data['revokedTokens'] as num?)?.toInt() ?? 0;
+  }
+
+  Future<UserAccountModel> updateUserStatus({
+    required int userId,
+    required String status,
+  }) async {
+    final json = await _api.patch(
+      '/users/$userId/status',
+      body: {'status': status},
+    );
+    return UserAccountModel.fromJson(json['data'] as Map<String, dynamic>);
+  }
+
+  Future<ParentRecordModel> updateOwnParentContact({
+    required int parentId,
+    required String phone,
+    String? occupation,
+    String? address,
+  }) async {
+    final json = await _api.patch(
+      '/parents/$parentId',
+      body: {
+        'phone': phone,
+        'occupation': occupation,
+        'address': address,
+      },
+    );
+    return ParentRecordModel.fromJson(json['data'] as Map<String, dynamic>);
   }
 }

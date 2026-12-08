@@ -134,6 +134,10 @@ GoRouter createAppRouter(AuthProvider authProvider) {
             builder: (_, _) => const StudentTodayScreen(),
           ),
           GoRoute(
+            path: '/app/timetable',
+            builder: (_, _) => const TimetableScreen(),
+          ),
+          GoRoute(
             path: '/app/academics',
             builder: (_, _) => const StudentAcademicsScreen(),
           ),
@@ -146,6 +150,10 @@ GoRouter createAppRouter(AuthProvider authProvider) {
             builder: (_, _) => const GradesScreen(),
           ),
           GoRoute(
+            path: '/app/tuition',
+            builder: (_, _) => const TuitionScreen(),
+          ),
+          GoRoute(
             path: '/app/notifications',
             builder: (_, _) => const NotificationsProfileScreen(),
           ),
@@ -154,6 +162,14 @@ GoRouter createAppRouter(AuthProvider authProvider) {
           GoRoute(
             path: '/parent/overview',
             builder: (_, _) => const ParentOverviewScreen(),
+          ),
+          GoRoute(
+            path: '/parent/timetable',
+            builder: (_, _) => const TimetableScreen(),
+          ),
+          GoRoute(
+            path: '/parent/assignments',
+            builder: (_, _) => const StudentAcademicsScreen(),
           ),
           GoRoute(
             path: '/parent/attendance',

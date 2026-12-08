@@ -86,6 +86,7 @@ class _AdminTuitionScreenState extends State<AdminTuitionScreen> {
                         InvoiceStatus.partial,
                         InvoiceStatus.overdue,
                         InvoiceStatus.paid,
+                        InvoiceStatus.cancelled,
                       ].map(
                         (st) => Padding(
                           padding: const EdgeInsets.only(right: 8),
@@ -102,6 +103,27 @@ class _AdminTuitionScreenState extends State<AdminTuitionScreen> {
                     ],
                   ),
                 ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                key: const Key('admin_bulk_invoice_button'),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final ok = await showIssueInvoiceDialog(
+                    context,
+                    initialBulkMode: true,
+                  );
+                  if (ok && mounted) {
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text('បានចេញវិក្កយបត្រទាំងថ្នាក់ជោគជ័យ'),
+                      ),
+                    );
+                    _load();
+                  }
+                },
+                icon: const Icon(Icons.groups_outlined, size: 18),
+                label: const Text('ចេញទាំងថ្នាក់'),
               ),
               const SizedBox(width: 8),
               FilledButton.icon(

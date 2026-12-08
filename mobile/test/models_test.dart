@@ -189,5 +189,55 @@ void main() {
       });
       expect(asg.isSubmitted, isFalse);
     });
+
+    test('parses Student currentClass & Parent contact fields on AuthUser', () {
+      final student = AuthUser.fromJson({
+        'id': 8,
+        'username': 'student1',
+        'email': 'student@sms.local',
+        'fullName': 'Dara Sok',
+        'role': 'STUDENT',
+        'status': 'ACTIVE',
+        'profile': {
+          'id': 12,
+          'studentCode': 'STU-2026-099',
+          'currentClass': {
+            'id': 3,
+            'code': '10A',
+            'name': 'ថ្នាក់ទី ១០ A',
+            'room': 'B-201',
+            'rollNumber': '07',
+            'homeroomTeacherName': 'ចាន់ សុខា',
+            'homeroomTeacherPhone': '012345678',
+          },
+        },
+      });
+
+      expect(student.profileCode, 'STU-2026-099');
+      expect(student.currentClass?.code, '10A');
+      expect(student.currentClass?.homeroomTeacherName, 'ចាន់ សុខា');
+      expect(student.currentClass?.rollNumber, '07');
+
+      final parent = AuthUser.fromJson({
+        'id': 9,
+        'username': 'parent2',
+        'email': 'parent2@sms.local',
+        'fullName': 'Vannak Sok',
+        'role': 'PARENT',
+        'status': 'ACTIVE',
+        'profile': {
+          'id': 5,
+          'phone': '099888777',
+          'occupation': 'អាជីវករ',
+          'address': 'បាត់ដំបង',
+          'children': [],
+        },
+      });
+
+      expect(parent.parentId, 5);
+      expect(parent.phone, '099888777');
+      expect(parent.occupation, 'អាជីវករ');
+      expect(parent.address, 'បាត់ដំបង');
+    });
   });
 }

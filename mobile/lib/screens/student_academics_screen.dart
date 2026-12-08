@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../core/api_client.dart';
 import '../core/app_theme.dart';
+import '../core/khmer_enums.dart';
 import '../models/academics.dart';
+import '../providers/auth_provider.dart';
 import '../services/sms_api_service.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/error_state.dart';
@@ -20,6 +22,7 @@ class _StudentAcademicsScreenState extends State<StudentAcademicsScreen> {
   int _segment = 0; // 0 = Assignments, 1 = Exam Sessions
   bool _loading = true;
   String? _error;
+  int? _loadedStudentId;
   List<AssignmentModel> _assignments = const [];
   List<ExamSessionModel> _exams = const [];
 
@@ -29,8 +32,22 @@ class _StudentAcademicsScreenState extends State<StudentAcademicsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final activeStudentId = context.watch<AuthProvider>().activeStudentId;
+    if (_loadedStudentId != activeStudentId && !_loading) {
+      _load();
+    }
+  }
+
   Future<void> _load() async {
+    final auth = context.read<AuthProvider>();
     final api = context.read<SmsApiService>();
+    final isParent = auth.user?.role == UserRole.parent;
+    final studentId = auth.activeStudentId;
+    _loadedStudentId = studentId;
+
     setState(() {
       _loading = true;
       _error = null;
@@ -38,7 +55,7 @@ class _StudentAcademicsScreenState extends State<StudentAcademicsScreen> {
 
     try {
       final results = await Future.wait<dynamic>([
-        api.fetchAssignments(),
+        api.fetchAssignments(studentId: isParent ? studentId : null),
         api.fetchExamSessions(),
       ]);
       if (!mounted) return;
@@ -158,6 +175,7 @@ class _StudentAcademicsScreenState extends State<StudentAcademicsScreen> {
   }
 
   Widget _buildAssignmentsList() {
+    final isParent = context.watch<AuthProvider>().user?.role == UserRole.parent;
     if (_assignments.isEmpty) {
       return ListView(
         children: const [
@@ -257,7 +275,7 @@ class _StudentAcademicsScreenState extends State<StudentAcademicsScreen> {
                           color: AppTheme.primary,
                         ),
                       )
-                    else if (item.status == 'PUBLISHED')
+                    else if (!isParent && item.status == 'PUBLISHED')
                       FilledButton.tonal(
                         onPressed: () => _openSubmitDialog(item),
                         child: Text(

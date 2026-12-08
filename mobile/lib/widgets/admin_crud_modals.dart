@@ -1226,7 +1226,10 @@ Future<bool> showLinkStudentToParentDialog(
 // =============================================================================
 // 7. Enrollment Dialog (Single & Bulk)
 // =============================================================================
-Future<bool> showEnrollmentDialog(BuildContext context) async {
+Future<bool> showEnrollmentDialog(
+  BuildContext context, {
+  bool initialBulkMode = false,
+}) async {
   final api = context.read<SmsApiService>();
   List<SchoolClassModel> classes = const [];
   List<StudentRecordModel> students = const [];
@@ -1253,7 +1256,7 @@ Future<bool> showEnrollmentDialog(BuildContext context) async {
     return false;
   }
 
-  var bulkMode = false;
+  var bulkMode = initialBulkMode;
   int selectedClassId = classes.first.id;
   int selectedStudentId = students.first.id;
   final selectedStudentIds = <int>{};
@@ -1831,7 +1834,10 @@ Future<bool> showExamSessionDialog(
 // =============================================================================
 // 10. Issue Invoice Dialog (Single & Bulk by Class)
 // =============================================================================
-Future<bool> showIssueInvoiceDialog(BuildContext context) async {
+Future<bool> showIssueInvoiceDialog(
+  BuildContext context, {
+  bool initialBulkMode = false,
+}) async {
   final api = context.read<SmsApiService>();
   List<AcademicYearModel> years = const [];
   List<SchoolClassModel> classes = const [];
@@ -1861,7 +1867,7 @@ Future<bool> showIssueInvoiceDialog(BuildContext context) async {
     return false;
   }
 
-  var bulkMode = false;
+  var bulkMode = initialBulkMode;
   int yearId = years.firstWhere((y) => y.isCurrent, orElse: () => years.first).id;
   int? studentId = students.isNotEmpty ? students.first.id : null;
   int? classId = classes.isNotEmpty ? classes.first.id : null;
@@ -2090,6 +2096,10 @@ Future<bool> showInvoicePaymentDialog(
             invoice.remainingAmount > 0 &&
             invoice.status != InvoiceStatus.cancelled &&
             invoice.status != InvoiceStatus.paid;
+        final canCancel =
+            invoice.status != InvoiceStatus.cancelled &&
+            invoice.status != InvoiceStatus.paid &&
+            invoice.paidAmount <= 0;
 
         return AlertDialog(
           title: Text(
@@ -2313,6 +2323,40 @@ Future<bool> showInvoicePaymentDialog(
             ),
           ),
           actions: [
+            if (canCancel)
+              TextButton.icon(
+                key: const Key('admin_cancel_invoice_button'),
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFFBE123C),
+                ),
+                onPressed: saving
+                    ? null
+                    : () async {
+                        final confirm = await showConfirmDeleteDialog(
+                          ctx,
+                          title: 'បោះបង់វិក្កយបត្រ',
+                          message:
+                              'តើអ្នកពិតជាចង់បោះបង់វិក្កយបត្រ ${invoice.invoiceNumber} មែនទេ?',
+                        );
+                        if (!confirm) return;
+                        setState(() {
+                          saving = true;
+                          errorText = null;
+                        });
+                        try {
+                          invoice = await api.cancelInvoice(invoice.id);
+                          changed = true;
+                          setState(() => saving = false);
+                        } catch (e) {
+                          setState(() {
+                            saving = false;
+                            errorText = formatApiError(e);
+                          });
+                        }
+                      },
+                icon: const Icon(Icons.cancel_outlined, size: 18),
+                label: const Text('បោះបង់វិក្កយបត្រ'),
+              ),
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
               child: const Text('បិទ'),

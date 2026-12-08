@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\EnrollmentStatus;
 use App\Enums\UserRole;
 use App\Models\User;
 
@@ -31,7 +32,10 @@ final class UserProfileFormatter
     public static function detailed(User $user): array
     {
         $user->loadMissing([
-            'student',
+            'student.enrollments' => fn ($q) => $q
+                ->where('status', EnrollmentStatus::ACTIVE->value)
+                ->with(['schoolClass.homeroomTeacher.user', 'academicYear'])
+                ->latest('id'),
             'teacher',
             'parentProfile.studentParents.student',
         ]);
@@ -40,6 +44,13 @@ final class UserProfileFormatter
 
         if ($user->role === UserRole::STUDENT && $user->student) {
             $student = $user->student;
+            $activeEnrollment = $student->enrollments->first();
+            $schoolClass = $activeEnrollment?->schoolClass;
+            $homeroomTeacher = $schoolClass?->homeroomTeacher;
+            $homeroomTeacherName = $homeroomTeacher
+                ? ($homeroomTeacher->khmer_name ?: trim("{$homeroomTeacher->first_name} {$homeroomTeacher->last_name}"))
+                : null;
+
             $profile = [
                 'id' => $student->id,
                 'studentCode' => $student->student_code,
@@ -52,6 +63,17 @@ final class UserProfileFormatter
                 'address' => $student->address,
                 'emergencyPhone' => $student->emergency_phone,
                 'avatarUrl' => $student->avatar_url,
+                'currentClass' => $schoolClass ? [
+                    'id' => $schoolClass->id,
+                    'code' => $schoolClass->code,
+                    'name' => $schoolClass->name,
+                    'gradeLevel' => $schoolClass->grade_level,
+                    'room' => $schoolClass->room,
+                    'rollNumber' => $activeEnrollment->roll_number,
+                    'academicYearName' => $activeEnrollment->academicYear?->name,
+                    'homeroomTeacherName' => $homeroomTeacherName,
+                    'homeroomTeacherPhone' => $homeroomTeacher?->user?->phone,
+                ] : null,
             ];
         } elseif ($user->role === UserRole::TEACHER && $user->teacher) {
             $teacher = $user->teacher;

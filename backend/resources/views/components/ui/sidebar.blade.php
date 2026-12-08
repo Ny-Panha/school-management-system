@@ -65,6 +65,9 @@
             <a href="{{ route('admin.enrollments.index') }}" class="{{ $navLinkClass(request()->routeIs('admin.enrollments.*')) }}">
                 <span>ការចុះឈ្មោះចូលថ្នាក់</span>
             </a>
+            <a href="{{ route('admin.users.index') }}" class="{{ $navLinkClass(request()->routeIs('admin.users.*')) }}">
+                <span>គណនីអ្នកប្រើប្រាស់</span>
+            </a>
         @endif
 
         <div class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -108,6 +111,12 @@
                 <x-ui.status-badge :label="$role->labelKm()" :tone="$role->tone()" />
             @endif
         </div>
+        <a
+            href="{{ route('account.password.edit') }}"
+            class="mb-2 block w-full rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-center text-sm font-medium text-indigo-700 transition hover:bg-indigo-100"
+        >
+            ប្តូរពាក្យសម្ងាត់
+        </a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button

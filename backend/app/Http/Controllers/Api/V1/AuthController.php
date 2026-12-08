@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\ChangePasswordRequest;
 use App\Http\Requests\Api\V1\LoginRequest;
 use App\Models\User;
+use App\Services\UserSecurityService;
 use App\Support\ApiResponse;
 use App\Support\UserProfileFormatter;
 use Illuminate\Http\JsonResponse;
@@ -14,6 +16,8 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    public function __construct(private readonly UserSecurityService $securityService) {}
+
     public function login(LoginRequest $request): JsonResponse
     {
         $validated = $request->validated();
@@ -68,5 +72,24 @@ class AuthController extends Controller
             UserProfileFormatter::detailed($request->user()),
             'OK',
         );
+    }
+
+    public function changePassword(ChangePasswordRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        $validated = $request->validated();
+        $currentToken = $user->currentAccessToken();
+        $keepTokenId = $currentToken && isset($currentToken->id) ? (int) $currentToken->id : null;
+
+        $revokedCount = $this->securityService->changePassword(
+            $user,
+            (string) $validated['current_password'],
+            (string) $validated['new_password'],
+            $keepTokenId,
+        );
+
+        return ApiResponse::success([
+            'revokedOtherTokens' => $revokedCount,
+        ], 'បានប្តូរពាក្យសម្ងាត់ដោយជោគជ័យ');
     }
 }
