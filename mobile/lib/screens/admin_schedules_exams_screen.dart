@@ -6,6 +6,7 @@ import '../core/app_theme.dart';
 import '../models/academics.dart';
 import '../models/schedule.dart';
 import '../services/sms_api_service.dart';
+import '../widgets/admin_crud_modals.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/error_state.dart';
 import '../widgets/loading_state.dart';
@@ -65,6 +66,24 @@ class _AdminSchedulesExamsScreenState extends State<AdminSchedulesExamsScreen> {
     }
   }
 
+  Future<void> _onCreate() async {
+    final ok = _segment == 0
+        ? await showScheduleDialog(context)
+        : await showExamSessionDialog(context);
+    if (ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _segment == 0
+                ? 'បានបង្កើតកាលវិភាគសិក្សាជោគជ័យ'
+                : 'បានបង្កើតកាលវិភាគប្រឡងជោគជ័យ',
+          ),
+        ),
+      );
+      await _load();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
@@ -78,21 +97,40 @@ class _AdminSchedulesExamsScreenState extends State<AdminSchedulesExamsScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: SegmentedButton<int>(
-            segments: [
-              ButtonSegment(
-                value: 0,
-                icon: const Icon(Icons.calendar_today_outlined),
-                label: Text('កាលវិភាគ (${_schedules.length})'),
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SegmentedButton<int>(
+                segments: [
+                  ButtonSegment(
+                    value: 0,
+                    icon: const Icon(Icons.calendar_today_outlined),
+                    label: Text('កាលវិភាគ (${_schedules.length})'),
+                  ),
+                  ButtonSegment(
+                    value: 1,
+                    icon: const Icon(Icons.quiz_outlined),
+                    label: Text('ការប្រឡង (${_exams.length})'),
+                  ),
+                ],
+                selected: {_segment},
+                onSelectionChanged: (sel) =>
+                    setState(() => _segment = sel.first),
               ),
-              ButtonSegment(
-                value: 1,
-                icon: const Icon(Icons.quiz_outlined),
-                label: Text('ការប្រឡង (${_exams.length})'),
+              FilledButton.icon(
+                key: const Key('admin_schedule_exam_add_button'),
+                onPressed: _onCreate,
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: Text(
+                  _segment == 0
+                      ? '+ បង្កើតកាលវិភាគ'
+                      : '+ បង្កើតកាលវិភាគប្រឡង',
+                ),
               ),
             ],
-            selected: {_segment},
-            onSelectionChanged: (sel) => setState(() => _segment = sel.first),
           ),
         ),
         Expanded(
@@ -113,12 +151,13 @@ class _AdminSchedulesExamsScreenState extends State<AdminSchedulesExamsScreen> {
           EmptyState(
             icon: Icons.calendar_today_outlined,
             title: 'មិនទាន់មានកាលវិភាគសិក្សាទេ',
-            description: 'សូមបង្កើតកាលវិភាគនៅលើ Web Admin Portal។',
+            description: 'ចុចប៊ូតុង "+ បង្កើតកាលវិភាគ" ដើម្បីបង្កើតកាលវិភាគថ្មី។',
           ),
         ],
       );
     }
 
+    final api = context.read<SmsApiService>();
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: _schedules.length,
@@ -126,12 +165,63 @@ class _AdminSchedulesExamsScreenState extends State<AdminSchedulesExamsScreen> {
         final s = _schedules[index];
         return Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: ScheduleCard(
-            startTime: s.startTime,
-            endTime: s.endTime,
-            subjectName: '${s.subjectName} (${s.classCode})',
-            subtitle: 'ថ្ងៃ${s.dayLabelKm} • គ្រូ៖ ${s.teacherName}',
-            room: s.room,
+          child: Stack(
+            children: [
+              ScheduleCard(
+                startTime: s.startTime,
+                endTime: s.endTime,
+                subjectName: '${s.subjectName} (${s.classCode ?? s.className})',
+                subtitle: 'ថ្ងៃ${s.dayLabelKm} • គ្រូ៖ ${s.teacherName}',
+                room: s.room,
+              ),
+              Positioned(
+                top: 4,
+                right: 4,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'កែប្រែ',
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      onPressed: () async {
+                        if (await showScheduleDialog(context, existing: s) &&
+                            mounted) {
+                          _load();
+                        }
+                      },
+                    ),
+                    IconButton(
+                      tooltip: 'លុប',
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        size: 18,
+                        color: Color(0xFFBE123C),
+                      ),
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final confirm = await showConfirmDeleteDialog(
+                          context,
+                          title: 'លុបកាលវិភាគ',
+                          message:
+                              'តើអ្នកពិតជាចង់លុបកាលវិភាគ ${s.subjectName} (${s.dayLabelKm}) មែនទេ?',
+                        );
+                        if (!confirm || !mounted) return;
+                        try {
+                          await api.deleteSchedule(s.id);
+                          if (mounted) _load();
+                        } catch (e) {
+                          if (mounted) {
+                            messenger.showSnackBar(
+                              SnackBar(content: Text(formatApiError(e))),
+                            );
+                          }
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         );
       },
@@ -146,12 +236,14 @@ class _AdminSchedulesExamsScreenState extends State<AdminSchedulesExamsScreen> {
           EmptyState(
             icon: Icons.quiz_outlined,
             title: 'មិនទាន់មានកាលវិភាគប្រឡងទេ',
-            description: 'សូមបង្កើតកាលវិភាគប្រឡងនៅលើ Web Admin Portal។',
+            description:
+                'ចុចប៊ូតុង "+ បង្កើតកាលវិភាគប្រឡង" ដើម្បីបង្កើតកាលវិភាគប្រឡងថ្មី។',
           ),
         ],
       );
     }
 
+    final api = context.read<SmsApiService>();
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: _exams.length,
@@ -172,6 +264,48 @@ class _AdminSchedulesExamsScreenState extends State<AdminSchedulesExamsScreen> {
               'ថ្នាក់ ${ex.classCode ?? '—'} • ${ex.subjectName ?? '—'}\n${ex.examDate} (${ex.startTime}–${ex.endTime}) • បន្ទប់ ${ex.room ?? '—'}',
             ),
             isThreeLine: true,
+            trailing: Wrap(
+              spacing: 4,
+              children: [
+                IconButton(
+                  tooltip: 'កែប្រែ',
+                  icon: const Icon(Icons.edit_outlined, size: 20),
+                  onPressed: () async {
+                    if (await showExamSessionDialog(context, existing: ex) &&
+                        mounted) {
+                      _load();
+                    }
+                  },
+                ),
+                IconButton(
+                  tooltip: 'លុប',
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    size: 20,
+                    color: Color(0xFFBE123C),
+                  ),
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final confirm = await showConfirmDeleteDialog(
+                      context,
+                      title: 'លុបកាលវិភាគប្រឡង',
+                      message: 'តើអ្នកពិតជាចង់លុប "${ex.title}" មែនទេ?',
+                    );
+                    if (!confirm || !mounted) return;
+                    try {
+                      await api.deleteExamSession(ex.id);
+                      if (mounted) _load();
+                    } catch (e) {
+                      if (mounted) {
+                        messenger.showSnackBar(
+                          SnackBar(content: Text(formatApiError(e))),
+                        );
+                      }
+                    }
+                  },
+                ),
+              ],
+            ),
           ),
         );
       },

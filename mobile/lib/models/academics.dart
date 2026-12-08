@@ -5,6 +5,10 @@ class ExamSessionModel {
     required this.examDate,
     required this.startTime,
     required this.endTime,
+    this.academicYearId,
+    this.classId,
+    this.subjectId,
+    this.term,
     this.room,
     this.classCode,
     this.className,
@@ -20,6 +24,10 @@ class ExamSessionModel {
   final String examDate;
   final String startTime;
   final String endTime;
+  final int? academicYearId;
+  final int? classId;
+  final int? subjectId;
+  final String? term;
   final String? room;
   final String? classCode;
   final String? className;
@@ -38,6 +46,10 @@ class ExamSessionModel {
       examDate: (json['examDate'] ?? '') as String,
       startTime: (json['startTime'] ?? '') as String,
       endTime: (json['endTime'] ?? '') as String,
+      academicYearId: (json['academicYearId'] as num?)?.toInt(),
+      classId: (json['classId'] as num?)?.toInt(),
+      subjectId: (json['subjectId'] as num?)?.toInt(),
+      term: json['term'] as String?,
       room: json['room'] as String?,
       classCode: cls?['code'] as String?,
       className: cls?['name'] as String?,

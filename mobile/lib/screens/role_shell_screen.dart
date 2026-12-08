@@ -17,8 +17,12 @@ class RoleShellScreen extends StatelessWidget {
   final String location;
   final Widget child;
 
+  static const double wideBreakpoint = 840;
+  static const double maxContentWidth = 1200;
+
   static const _adminPaths = [
     '/admin/dashboard',
+    '/admin/manage',
     '/admin/schedules-exams',
     '/admin/tuition',
     '/admin/notifications',
@@ -61,6 +65,7 @@ class RoleShellScreen extends StatelessWidget {
 
   String _titleForLocation(String path) {
     if (path.startsWith('/admin/dashboard')) return 'ទិដ្ឋភាពទូទៅ (Admin)';
+    if (path.startsWith('/admin/manage')) return 'គ្រប់គ្រងសាលា';
     if (path.startsWith('/admin/schedules-exams')) return 'កាលវិភាគ និងការប្រឡង';
     if (path.startsWith('/admin/tuition')) return 'ថ្លៃសិក្សាសាលា';
     if (path.startsWith('/admin/notifications')) return 'សារជូនដំណឹង និងគណនី';
@@ -100,107 +105,245 @@ class RoleShellScreen extends StatelessWidget {
     final currentIndex = _indexForLocation(role, location);
     final children = user?.children ?? const [];
     final selectedChild = auth.selectedChild;
+    final items = navItemsForRole(role);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_titleForLocation(location)),
-        bottom: role == UserRole.parent && selectedChild != null
-            ? PreferredSize(
-                preferredSize: const Size.fromHeight(56),
-                child: Container(
-                  key: const Key('parent_child_header_bar'),
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                  color: AppTheme.card,
-                  child: Row(
+    void onNavigate(int idx) {
+      if (idx >= 0 && idx < paths.length) {
+        context.go(paths[idx]);
+      }
+    }
+
+    final centeredBody = Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: maxContentWidth),
+        child: child,
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= wideBreakpoint;
+        final isExtended = constraints.maxWidth >= 1100;
+
+        if (isWide) {
+          return Scaffold(
+            body: Row(
+              children: [
+                Container(
+                  decoration: const BoxDecoration(
+                    color: AppTheme.card,
+                    border: Border(right: BorderSide(color: AppTheme.border)),
+                  ),
+                  child: NavigationRail(
+                    key: const Key('responsive_navigation_rail'),
+                    extended: isExtended,
+                    minExtendedWidth: 230,
+                    backgroundColor: AppTheme.card,
+                    selectedIndex: currentIndex.clamp(0, items.length - 1),
+                    onDestinationSelected: onNavigate,
+                    leading: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: AppTheme.primary,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(
+                              Icons.school_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                          if (isExtended) ...[
+                            const SizedBox(width: 10),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'SMS Portal',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14,
+                                    color: AppTheme.textPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  role.labelKm,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppTheme.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    destinations: items
+                        .map(
+                          (item) => NavigationRailDestination(
+                            icon: buildNavIcon(
+                              item.icon,
+                              showBadge: item.showBadge,
+                              unreadNotifications: auth.unreadNotifications,
+                            ),
+                            selectedIcon: buildNavIcon(
+                              item.selectedIcon,
+                              showBadge: item.showBadge,
+                              unreadNotifications: auth.unreadNotifications,
+                            ),
+                            label: Text(item.label),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ),
+                Expanded(
+                  child: Column(
                     children: [
-                      const Icon(
-                        Icons.person_pin_circle_outlined,
-                        size: 18,
-                        color: AppTheme.primary,
-                      ),
-                      const SizedBox(width: 6),
-                      const Text(
-                        'កូន៖ ',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: children.length > 1
-                            ? DropdownButtonHideUnderline(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppTheme.primarySoft,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: DropdownButton<int>(
-                                    value: selectedChild.id,
-                                    isExpanded: true,
-                                    items: children
-                                        .map(
-                                          (c) => DropdownMenuItem<int>(
-                                            value: c.id,
-                                            child: Text(
-                                              '${c.displayName} (${c.studentCode})',
-                                              style: const TextStyle(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w700,
-                                                color: AppTheme.primary,
-                                              ),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        )
-                                        .toList(),
-                                    onChanged: (id) {
-                                      if (id != null) auth.selectChild(id);
-                                    },
-                                  ),
-                                ),
-                              )
-                            : Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppTheme.primarySoft,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
+                      AppBar(
+                        title: Text(_titleForLocation(location)),
+                        automaticallyImplyLeading: false,
+                        actions: [
+                          if (user != null)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 16),
+                              child: Center(
                                 child: Text(
-                                  '${selectedChild.displayName} (${selectedChild.studentCode})',
+                                  user.fullName,
                                   style: const TextStyle(
                                     fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppTheme.primary,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTheme.textSecondary,
                                   ),
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
+                            ),
+                        ],
+                        bottom: role == UserRole.parent && selectedChild != null
+                            ? _buildParentChildBar(auth, children, selectedChild)
+                            : null,
                       ),
+                      Expanded(child: centeredBody),
                     ],
                   ),
                 ),
-              )
-            : null,
-      ),
-      body: child,
-      bottomNavigationBar: BottomTabNav(
-        role: role,
-        currentIndex: currentIndex,
-        unreadNotifications: auth.unreadNotifications,
-        onTap: (idx) {
-          if (idx >= 0 && idx < paths.length) {
-            context.go(paths[idx]);
-          }
-        },
+              ],
+            ),
+          );
+        }
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(_titleForLocation(location)),
+            bottom: role == UserRole.parent && selectedChild != null
+                ? _buildParentChildBar(auth, children, selectedChild)
+                : null,
+          ),
+          body: centeredBody,
+          bottomNavigationBar: BottomTabNav(
+            role: role,
+            currentIndex: currentIndex,
+            unreadNotifications: auth.unreadNotifications,
+            onTap: onNavigate,
+          ),
+        );
+      },
+    );
+  }
+
+  PreferredSizeWidget _buildParentChildBar(
+    AuthProvider auth,
+    List children,
+    dynamic selectedChild,
+  ) {
+    return PreferredSize(
+      preferredSize: const Size.fromHeight(56),
+      child: Container(
+        key: const Key('parent_child_header_bar'),
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        color: AppTheme.card,
+        child: Row(
+          children: [
+            const Icon(
+              Icons.person_pin_circle_outlined,
+              size: 18,
+              color: AppTheme.primary,
+            ),
+            const SizedBox(width: 6),
+            const Text(
+              'កូន៖ ',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: children.length > 1
+                  ? DropdownButtonHideUnderline(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primarySoft,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: DropdownButton<int>(
+                          value: selectedChild.id as int,
+                          isExpanded: true,
+                          items: children
+                              .map(
+                                (c) => DropdownMenuItem<int>(
+                                  value: c.id as int,
+                                  child: Text(
+                                    '${c.displayName} (${c.studentCode})',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppTheme.primary,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (id) {
+                            if (id != null) auth.selectChild(id);
+                          },
+                        ),
+                      ),
+                    )
+                  : Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primarySoft,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '${selectedChild.displayName} (${selectedChild.studentCode})',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.primary,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

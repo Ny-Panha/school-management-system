@@ -5,6 +5,7 @@ import '../core/api_client.dart';
 import '../core/khmer_enums.dart';
 import '../models/invoice.dart';
 import '../services/sms_api_service.dart';
+import '../widgets/admin_crud_modals.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/error_state.dart';
 import '../widgets/invoice_card.dart';
@@ -62,37 +63,61 @@ class _AdminTuitionScreenState extends State<AdminTuitionScreen> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
+        Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Row(
             children: [
-              FilterChip(
-                label: const Text('ទាំងអស់'),
-                selected: _statusFilter == null,
-                onSelected: (_) {
-                  setState(() => _statusFilter = null);
-                  _load();
-                },
-              ),
-              const SizedBox(width: 8),
-              ...const [
-                InvoiceStatus.unpaid,
-                InvoiceStatus.partial,
-                InvoiceStatus.overdue,
-                InvoiceStatus.paid,
-              ].map(
-                (st) => Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    label: Text(st.labelKm),
-                    selected: _statusFilter == st,
-                    onSelected: (_) {
-                      setState(() => _statusFilter = st);
-                      _load();
-                    },
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      FilterChip(
+                        label: const Text('ទាំងអស់'),
+                        selected: _statusFilter == null,
+                        onSelected: (_) {
+                          setState(() => _statusFilter = null);
+                          _load();
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                      ...const [
+                        InvoiceStatus.unpaid,
+                        InvoiceStatus.partial,
+                        InvoiceStatus.overdue,
+                        InvoiceStatus.paid,
+                      ].map(
+                        (st) => Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            label: Text(st.labelKm),
+                            selected: _statusFilter == st,
+                            onSelected: (_) {
+                              setState(() => _statusFilter = st);
+                              _load();
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton.icon(
+                key: const Key('admin_issue_invoice_button'),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final ok = await showIssueInvoiceDialog(context);
+                  if (ok && mounted) {
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('បានចេញវិក្កយបត្រជោគជ័យ')),
+                    );
+                    _load();
+                  }
+                },
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('+ ចេញវិក្កយបត្រ'),
               ),
             ],
           ),
@@ -112,7 +137,7 @@ class _AdminTuitionScreenState extends State<AdminTuitionScreen> {
                                   icon: Icons.receipt_long_outlined,
                                   title: 'មិនទាន់មានវិក្កយបត្រទេ',
                                   description:
-                                      'វិក្កយបត្រដែលបង្កើតក្នុង Web Admin នឹងបង្ហាញនៅទីនេះ។',
+                                      'ចុចប៊ូតុង "+ ចេញវិក្កយបត្រ" ដើម្បីចេញវិក្កយបត្រថ្មី។',
                                 ),
                               ],
                             )
@@ -123,14 +148,28 @@ class _AdminTuitionScreenState extends State<AdminTuitionScreen> {
                                 final inv = _invoices[index];
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 10),
-                                  child: InvoiceCard(
-                                    invoiceNumber: inv.invoiceNumber,
-                                    title: inv.title,
-                                    totalAmount: inv.totalAmount,
-                                    paidAmount: inv.paidAmount,
-                                    currency: inv.currency,
-                                    status: inv.status,
-                                    dueDate: inv.dueDate,
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(14),
+                                    onTap: () async {
+                                      final changed =
+                                          await showInvoicePaymentDialog(
+                                            context,
+                                            invoiceId: inv.id,
+                                          );
+                                      if (changed && mounted) _load();
+                                    },
+                                    child: InvoiceCard(
+                                      invoiceNumber: inv.invoiceNumber,
+                                      title: inv.studentName != null &&
+                                              inv.studentName!.isNotEmpty
+                                          ? '${inv.title} • ${inv.studentName}'
+                                          : inv.title,
+                                      totalAmount: inv.totalAmount,
+                                      paidAmount: inv.paidAmount,
+                                      currency: inv.currency,
+                                      status: inv.status,
+                                      dueDate: inv.dueDate,
+                                    ),
                                   ),
                                 );
                               },

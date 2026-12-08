@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_theme.dart';
+import '../core/khmer_enums.dart';
 import '../models/notification.dart';
 import '../providers/auth_provider.dart';
 import '../services/sms_api_service.dart';
+import '../widgets/admin_crud_modals.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/error_state.dart';
 import '../widgets/loading_state.dart';
@@ -183,6 +185,30 @@ class _NotificationsProfileScreenState
               ),
             ),
           const SizedBox(height: 16),
+          if (user != null &&
+              (user.role == UserRole.admin || user.role == UserRole.teacher)) ...[
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                key: const Key('admin_broadcast_button'),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final ok = await showBroadcastNotificationDialog(context);
+                  if (ok && mounted) {
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text('បានផ្ញើសារជូនដំណឹង (Broadcast) ជោគជ័យ'),
+                      ),
+                    );
+                    await _load();
+                  }
+                },
+                icon: const Icon(Icons.campaign_rounded),
+                label: const Text('+ ផ្ញើសារជូនដំណឹង (Broadcast)'),
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
           Row(
             children: [
               ChoiceChip(

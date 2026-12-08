@@ -5,27 +5,51 @@ class SchoolClassModel {
     required this.id,
     required this.code,
     required this.name,
+    this.academicYearId,
+    this.homeroomTeacherId,
     this.gradeLevel,
+    this.section,
     this.room,
+    this.capacity,
+    this.activeEnrollmentsCount,
     this.academicYearName,
+    this.homeroomTeacherName,
   });
 
   final int id;
   final String code;
   final String name;
+  final int? academicYearId;
+  final int? homeroomTeacherId;
   final String? gradeLevel;
+  final String? section;
   final String? room;
+  final int? capacity;
+  final int? activeEnrollmentsCount;
   final String? academicYearName;
+  final String? homeroomTeacherName;
 
   factory SchoolClassModel.fromJson(Map<String, dynamic> json) {
     final year = json['academicYear'] as Map<String, dynamic>?;
+    final teacher = json['homeroomTeacher'] as Map<String, dynamic>?;
+    final teacherKm = (teacher?['khmerName'] as String?)?.trim();
+    final teacherFull = (teacher?['fullName'] as String?)?.trim() ??
+        '${teacher?['firstName'] ?? ''} ${teacher?['lastName'] ?? ''}'.trim();
     return SchoolClassModel(
       id: (json['id'] as num).toInt(),
       code: (json['code'] ?? '') as String,
       name: (json['name'] ?? '') as String,
+      academicYearId: (json['academicYearId'] as num?)?.toInt(),
+      homeroomTeacherId: (json['homeroomTeacherId'] as num?)?.toInt(),
       gradeLevel: json['gradeLevel'] as String?,
+      section: json['section'] as String?,
       room: json['room'] as String?,
+      capacity: (json['capacity'] as num?)?.toInt(),
+      activeEnrollmentsCount: (json['activeEnrollmentsCount'] as num?)?.toInt(),
       academicYearName: year?['name'] as String?,
+      homeroomTeacherName: (teacherKm != null && teacherKm.isNotEmpty)
+          ? teacherKm
+          : (teacherFull.isNotEmpty ? teacherFull : null),
     );
   }
 }

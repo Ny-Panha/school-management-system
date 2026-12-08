@@ -154,6 +154,21 @@ class ApiClient {
     );
   }
 
+  Future<Map<String, dynamic>> delete(
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
+    return _send(
+      () async => _http
+          .delete(
+            _buildUri(path),
+            headers: await _headers(),
+            body: body == null ? null : jsonEncode(body),
+          )
+          .timeout(AppConfig.receiveTimeout),
+    );
+  }
+
   Future<Map<String, dynamic>> _send(
     Future<http.Response> Function() request, {
     bool skipAuthClearOn401 = false,

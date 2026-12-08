@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../providers/auth_provider.dart';
 import '../screens/admin_dashboard_screen.dart';
+import '../screens/admin_manage_hub_screen.dart';
 import '../screens/admin_schedules_exams_screen.dart';
 import '../screens/admin_tuition_screen.dart';
 import '../screens/attendance_screen.dart';
@@ -84,6 +85,10 @@ GoRouter createAppRouter(AuthProvider authProvider) {
           GoRoute(
             path: '/admin/dashboard',
             builder: (_, _) => const AdminDashboardScreen(),
+          ),
+          GoRoute(
+            path: '/admin/manage',
+            builder: (_, _) => const AdminManageHubScreen(),
           ),
           GoRoute(
             path: '/admin/schedules-exams',
